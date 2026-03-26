@@ -456,7 +456,7 @@ export default function Home() {
                         </div>
                     </div>
                     <div className="footer__bottom">
-                        <p>&copy; 2026 Nexus. All rights reserved.</p>
+                        <p>&copy; 2026 nexus. All rights reserved.</p>
                     </div>
                 </div>
             </footer>

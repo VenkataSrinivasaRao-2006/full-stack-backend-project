@@ -1,0 +1,17 @@
+com\nexus\backend\repository\UserRepository.class
+com\nexus\backend\controller\NotificationController.class
+com\nexus\backend\service\EventService.class
+com\nexus\backend\controller\EventController.class
+com\nexus\backend\entity\Event.class
+com\nexus\backend\entity\Activity.class
+com\nexus\backend\repository\EventRepository.class
+com\nexus\backend\repository\NotificationRepository.class
+com\nexus\backend\BackendApplication.class
+com\nexus\backend\controller\UserController.class
+com\nexus\backend\controller\ActivityController.class
+com\nexus\backend\service\ActivityService.class
+com\nexus\backend\entity\Notification.class
+com\nexus\backend\entity\User.class
+com\nexus\backend\repository\ActivityRepository.class
+com\nexus\backend\service\UserService.class
+com\nexus\backend\service\NotificationService.class

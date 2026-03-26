@@ -12,14 +12,12 @@ import './Navbar.css';
 
 export default function Navbar() {
     const { theme, toggleTheme } = useTheme();
-    const { user, isAuthenticated, isAdmin, loginAsAdmin, loginAsStudent, logout } = useAuth();
+    const { user, isAuthenticated, isAdmin, logout } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [loginDropdown, setLoginDropdown] = useState(false);
     const [notifOpen, setNotifOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
     const location = useLocation();
-    const dropdownRef = useRef(null);
     const notifRef = useRef(null);
     const profileRef = useRef(null);
 
@@ -33,14 +31,12 @@ export default function Navbar() {
 
     useEffect(() => {
         setMenuOpen(false);
-        setLoginDropdown(false);
         setNotifOpen(false);
         setProfileOpen(false);
     }, [location]);
 
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setLoginDropdown(false);
             if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
             if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
         };
@@ -217,43 +213,10 @@ export default function Navbar() {
                             </div>
                         </>
                     ) : (
-                        <div className="navbar__dropdown-wrapper" ref={dropdownRef}>
-                            <motion.button
-                                className="navbar__login-btn"
-                                onClick={() => setLoginDropdown(!loginDropdown)}
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.97 }}
-                            >
-                                <LogIn size={18} />
-                                <span>Sign In</span>
-                            </motion.button>
-                            <AnimatePresence>
-                                {loginDropdown && (
-                                    <motion.div
-                                        className="navbar__dropdown"
-                                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        transition={{ duration: 0.2 }}
-                                    >
-                                        <button className="navbar__dropdown-item" onClick={() => { loginAsStudent(); setLoginDropdown(false); }}>
-                                            <User size={16} />
-                                            <div>
-                                                <p className="navbar__dropdown-item-title">Student</p>
-                                                <p className="navbar__dropdown-item-desc">Browse & register for activities</p>
-                                            </div>
-                                        </button>
-                                        <button className="navbar__dropdown-item" onClick={() => { loginAsAdmin(); setLoginDropdown(false); }}>
-                                            <Shield size={16} />
-                                            <div>
-                                                <p className="navbar__dropdown-item-title">Admin</p>
-                                                <p className="navbar__dropdown-item-desc">Manage activities & events</p>
-                                            </div>
-                                        </button>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
+                        <Link to="/login" className="navbar__login-btn">
+                            <LogIn size={18} />
+                            <span>Sign In</span>
+                        </Link>
                     )}
 
                     {/* Mobile Menu Button */}
@@ -296,29 +259,10 @@ export default function Navbar() {
                                 </motion.div>
                             ))}
                             {!isAuthenticated && (
-                                <>
-                                    <div className="navbar__dropdown-divider" />
-                                    <motion.button
-                                        className="navbar__mobile-link"
-                                        onClick={() => { loginAsStudent(); setMenuOpen(false); }}
-                                        initial={{ opacity: 0, x: -20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: navLinks.length * 0.1 }}
-                                    >
-                                        <User size={18} />
-                                        <span>Sign in as Student</span>
-                                    </motion.button>
-                                    <motion.button
-                                        className="navbar__mobile-link"
-                                        onClick={() => { loginAsAdmin(); setMenuOpen(false); }}
-                                        initial={{ opacity: 0, x: -20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: (navLinks.length + 1) * 0.1 }}
-                                    >
-                                        <Shield size={18} />
-                                        <span>Sign in as Admin</span>
-                                    </motion.button>
-                                </>
+                                <Link to="/login" className="navbar__mobile-link">
+                                    <LogIn size={18} />
+                                    <span>Sign In</span>
+                                </Link>
                             )}
                         </div>
                     </motion.div>

@@ -99,7 +99,7 @@ export default function Footer() {
 
                 {/* Bottom Bar */}
                 <div className="site-footer__bottom">
-                    <p>&copy; {currentYear} Nexus. All rights reserved.</p>
+                    <p>&copy; {currentYear} nexus. All rights reserved.</p>
                     <p className="site-footer__tagline">Built with ❤️ for campus communities</p>
                 </div>
             </div>

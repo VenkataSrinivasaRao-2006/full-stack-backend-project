@@ -3,7 +3,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 import Activities from './pages/Activities';
 import ActivityDetail from './pages/ActivityDetail';
 import Dashboard from './pages/Dashboard';
@@ -28,6 +31,22 @@ function AnimatedRoutes() {
           }
         />
         <Route
+          path="/login"
+          element={
+            <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+              <Login />
+            </motion.div>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+              <Signup />
+            </motion.div>
+          }
+        />
+        <Route
           path="/activities"
           element={
             <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
@@ -46,9 +65,11 @@ function AnimatedRoutes() {
         <Route
           path="/dashboard"
           element={
-            <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
-              <Dashboard />
-            </motion.div>
+            <ProtectedRoute>
+              <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+                <Dashboard />
+              </motion.div>
+            </ProtectedRoute>
           }
         />
       </Routes>
