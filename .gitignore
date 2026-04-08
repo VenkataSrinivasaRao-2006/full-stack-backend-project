@@ -23,3 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Java/Maven Build
+target/
+*.class
+.mvn/
+bin/
+
+# Logs and others
+*.log
+hs_err_pid*
+replay_pid*

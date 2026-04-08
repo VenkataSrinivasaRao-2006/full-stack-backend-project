@@ -67,18 +67,33 @@ export function AuthProvider({ children }) {
         setLoading(true);
         setError(null);
         try {
-            // Find user by email
-            const foundUser = Object.values(registeredUsers).find(u => u.email === email);
-            
-            if (!foundUser || foundUser.password !== password) {
-                throw new Error('Invalid email or password');
+            const response = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+
+            // Check if backend is even responding with JSON
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const text = await response.text();
+                console.error('Server returned non-JSON response:', text);
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}. ${text.substring(0, 50)}...`);
+                }
+                throw new Error('Server returned an unexpected response format.');
             }
 
-            // Create a mock token
-            const mockToken = `token_${Date.now()}_${foundUser.id}`;
-            const userData = { ...foundUser };
-            delete userData.password; // Remove password from stored user
+            const data = await response.json();
 
+            if (!response.ok) {
+                console.error('Login failed with data:', data);
+                throw new Error(data.message || 'Invalid email or password');
+            }
+
+            const userData = { ...data };
+            const mockToken = `token_${Date.now()}_${data.id}`;
+            
             setToken(mockToken);
             setUser(userData);
             localStorage.setItem('authToken', mockToken);
@@ -99,58 +114,38 @@ export function AuthProvider({ children }) {
         try {
             const { name, email, password, confirmPassword, role } = formData;
 
-            // Validation
-            if (!name || !email || !password || !confirmPassword || !role) {
-                throw new Error('All fields are required');
-            }
-
-            if (name.length < 2) {
-                throw new Error('Name must be at least 2 characters');
-            }
-
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                throw new Error('Invalid email format');
-            }
-
-            if (password.length < 6) {
-                throw new Error('Password must be at least 6 characters');
-            }
-
+            // Basic validation
             if (password !== confirmPassword) {
                 throw new Error('Passwords do not match');
             }
 
-            // Check if email already exists
-            if (Object.values(registeredUsers).some(u => u.email === email)) {
-                throw new Error('Email already registered');
+            const response = await fetch('/api/users/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password, role }),
+            });
+
+            // Check if backend is even responding with JSON
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const text = await response.text();
+                console.error('Server returned non-JSON response during signup:', text);
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}. ${text.substring(0, 50)}...`);
+                }
+                throw new Error('Server returned an unexpected response format.');
             }
 
-            // Create new user with unique ID
-            const newUserId = `${role}-${Date.now()}`;
-            const newUser = {
-                id: newUserId,
-                name,
-                email,
-                password,
-                role,
-                avatar: null,
-                department: role === 'admin' ? 'Administration' : 'Student',
-                ...(role === 'student' && {
-                    year: '1st Year',
-                    registeredActivities: [],
-                    participationHistory: [],
-                }),
-            };
+            const data = await response.json();
 
-            // Update registered users
-            const updatedUsers = { ...registeredUsers, [newUserId]: newUser };
-            setRegisteredUsers(updatedUsers);
-            localStorage.setItem('registeredUsers', JSON.stringify(updatedUsers));
+            if (!response.ok) {
+                console.error('Signup failed with data:', data);
+                throw new Error(data.message || 'Failed to create account');
+            }
 
-            // Auto-login after signup
-            const mockToken = `token_${Date.now()}_${newUserId}`;
-            const userData = { ...newUser };
-            delete userData.password;
+            // Success: Auto-login
+            const mockToken = `token_${Date.now()}_${data.id}`;
+            const userData = { ...data };
 
             setToken(mockToken);
             setUser(userData);
